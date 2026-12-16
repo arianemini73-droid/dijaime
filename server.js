@@ -1585,18 +1585,28 @@ app.get('/api/student/rezultatet', verifyToken, onlyStudent, async (req, res) =>
 // ==========================================
 
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`DijaIme server running on port ${PORT}`);
+console.log('Starting DijaIme server...');
+console.log('PORT:', process.env.PORT);
 
-    // Kontrolli i databazës bëhet pas nisjes së serverit.
-    testDatabase()
-        .then(() => {
-            console.log('Database check completed.');
-        })
-        .catch((error) => {
-            console.error('Database connection error:', error.message);
-        });
+const server = app.listen(PORT, () => {
+    console.log(`DijaIme server running on port ${PORT}`);
 });
+
+server.on('error', (error) => {
+    console.error('SERVER START ERROR:', error);
+});
+
+// Testo databazën pasi serveri të jetë nisur.
+setTimeout(async () => {
+    try {
+        await testDatabase();
+        console.log('MySQL connected successfully!');
+    } catch (error) {
+        console.error('MYSQL ERROR:', error.message);
+    }
+}, 1000);
+
+module.exports = app;
 
 server.on('error', (error) => {
     console.error('SERVER START ERROR:', error);
