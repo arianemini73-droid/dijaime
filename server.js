@@ -1584,13 +1584,22 @@ app.get('/api/student/rezultatet', verifyToken, onlyStudent, async (req, res) =>
 // NISJA E SERVERIT
 // ==========================================
 
-app.listen(PORT, async () => {
 
+const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`DijaIme server running on port ${PORT}`);
 
-    try {
-        await testDatabase();
-    } catch (error) {
-        console.error('Database connection error:', error);
-    }
+    // Kontrolli i databazës bëhet pas nisjes së serverit.
+    testDatabase()
+        .then(() => {
+            console.log('Database check completed.');
+        })
+        .catch((error) => {
+            console.error('Database connection error:', error.message);
+        });
 });
+
+server.on('error', (error) => {
+    console.error('SERVER START ERROR:', error);
+});
+
+module.exports = app;
