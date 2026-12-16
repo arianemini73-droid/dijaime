@@ -142,6 +142,40 @@ app.get('/', (req, res) => {
 });
 
 // ==========================================
+// TESTIMI I MYSQL DATABASE
+// ==========================================
+
+app.get('/api/database-status', async (req, res) => {
+    try {
+        const [rows] = await db.execute(`
+            SELECT
+                DATABASE() AS database_name,
+                NOW() AS server_time,
+                VERSION() AS mysql_version
+        `);
+
+        return res.status(200).json({
+            success: true,
+            databaseConnected: true,
+            message: 'MySQL Database është lidhur me sukses!',
+            database: rows[0].database_name,
+            mysqlVersion: rows[0].mysql_version,
+            serverTime: rows[0].server_time
+        });
+
+    } catch (error) {
+        console.error('Database status error:', error);
+
+        return res.status(500).json({
+            success: false,
+            databaseConnected: false,
+            message: 'MySQL Database nuk është lidhur!',
+            error: error.message
+        });
+    }
+});
+
+// ==========================================
 // REGJISTRIMI I PROFESORIT
 // ==========================================
 
